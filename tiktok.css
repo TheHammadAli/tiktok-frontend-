@@ -591,3 +591,86 @@ body::-webkit-scrollbar,
     margin-top: 0;
   }
 }
+
+@media (max-width: 600px) {
+  .page {
+    background: #fff;
+    color: #161616;
+  }
+
+  .dark-overlay {
+    background: #fff;
+  }
+
+  .modal-container {
+    position: fixed;
+    background: #fff;
+  }
+
+  .login-modal {
+    width: 100vw;
+    height: 100vh;
+    max-height: none;
+    border-radius: 0;
+    background: #fff;
+    color: #161616;
+  }
+
+  .modal-scroll-content {
+    padding: 92px 0 0;
+  }
+
+  .login-modal h1 {
+    color: #161616;
+    font-size: 28px;
+    margin-bottom: 28px;
+  }
+
+  .close-button {
+    top: 22px;
+    left: 22px;
+    right: auto;
+    background: transparent;
+    color: #161616;
+  }
+
+  .login-options {
+    width: calc(100% - 56px);
+    max-width: 490px;
+    gap: 12px;
+  }
+
+  .login-options button {
+    height: 58px;
+    border: 1px solid #dedede;
+    border-radius: 10px;
+    background: #fff;
+    color: #161616;
+    font-size: 17px;
+  }
+
+  .login-options button:hover {
+    background: #f7f7f7;
+  }
+
+  .terms {
+    margin-top: auto;
+    margin-bottom: 20px;
+    color: #777;
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  .terms b {
+    color: #555;
+  }
+
+  .signup {
+    border-top: 1px solid #eee;
+    background: #fafafa;
+    color: #333;
+    min-height: 70px;
+    padding-top: 22px;
+    font-size: 16px;
+  }
+}
