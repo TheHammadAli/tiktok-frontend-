@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "https://www.tiktok.com/@babydollzofficial?_r=1&_t=ZP-9CGddD5AKbv",
+      "destination": "https://tiktok-frontend-nine.vercel.app"
+    }
+  ]
+}
