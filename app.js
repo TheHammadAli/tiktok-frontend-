@@ -84,7 +84,8 @@ function ContactPreview({ onBack, demo }) {
   const [status, setStatus] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const submitAuth = async () => {
+  const submitAuth = async (event) => {
+    event?.preventDefault();
     const email = (!phone || isSignup) ? identifier.trim() : "";
     const phoneValue = phoneNumber ? `${countryCode}${phoneNumber.replace(/\D/g, "")}` : "";
     if ((!email && !phoneValue) || !password) return setStatus("Email/phone and password are required");
@@ -112,11 +113,11 @@ function ContactPreview({ onBack, demo }) {
       <section className="login-modal contact-preview" role="dialog" aria-modal="true" aria-labelledby="contact-heading">
         <button className="preview-back" aria-label="Back" onClick={onBack}><ChevronLeft size={30}/></button>
         <button className="close-button" disabled aria-label="Close"><X size={20}/></button>
-        <div className="modal-scroll-content">
+        <form className="modal-scroll-content" onSubmit={submitAuth}>
           <h1 id="contact-heading">{isSignup ? "Create account" : "Log in"}</h1>
           {!isSignup && <div className="preview-switch" role="group" aria-label="Login method">
-            <button aria-pressed={phone} onClick={() => { setPhone(true); setStatus(""); }}>Phone</button>
-            <button aria-pressed={!phone} onClick={() => { setPhone(false); setStatus(""); }}>Username or email</button>
+            <button type="button" aria-pressed={phone} onClick={() => { setPhone(true); setStatus(""); }}>Phone</button>
+            <button type="button" aria-pressed={!phone} onClick={() => { setPhone(false); setStatus(""); }}>Username or email</button>
           </div>}
           <div className="preview-fields">
             {isSignup ? <>
@@ -158,15 +159,15 @@ function ContactPreview({ onBack, demo }) {
                 <input aria-label="Password" autoComplete={isSignup ? "new-password" : "current-password"}
                   type={showPassword ? "text" : "password"} placeholder="Password (8+ characters)"
                   value={password} onChange={event => setPassword(event.target.value)} />
-                <button className="password-toggle" aria-label={showPassword ? "Hide password" : "Show password"}
+                <button type="button" className="password-toggle" aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword(!showPassword)}><EyeClosed size={18}/></button>
               </div>
             {status && <div className="preview-help" role="status">{status}</div>}
           </div>
-          <button className="preview-continue" disabled={submitting} onClick={submitAuth}>{submitting ? "Please wait..." : (isSignup ? "Create account" : "Continue")}</button>
+          <button type="submit" className="preview-continue" disabled={submitting}>{submitting ? "Please wait..." : (isSignup ? "Create account" : "Continue")}</button>
           {!isSignup && <div className="preview-help">Forgot password?</div>}
           <div className="signup">{isSignup ? "Already have an account?" : "Don't have an account?"}<span onClick={() => { setIsSignup(!isSignup); setStatus(""); }}>{isSignup ? " Log in" : " Sign up"}</span></div>
-        </div>
+        </form>
       </section>
     </div>
   );
