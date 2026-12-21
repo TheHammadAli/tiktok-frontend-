@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import {
-  Search, QrCode, UserRound as PersonIcon, Smartphone, X, ChevronLeft, ChevronDown, EyeClosed
+  Search, Smartphone
 } from "lucide-react";
 import "./tiktok.css";
 
@@ -45,145 +45,10 @@ function CoinIcon() {
   );
 }
 
-function FacebookIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="25" height="25">
-      <circle cx="12" cy="12" r="12" fill="#1877F2"/>
-      <path fill="white" d="M13.5 20v-7h2.4l.4-3h-2.8V8.1c0-.9.3-1.5 1.6-1.5h1.4V3.9c-.7-.1-1.5-.2-2.3-.2-2.3 0-3.9 1.4-3.9 4v2.3H8v3h2.3v7z"/>
-    </svg>
-  );
-}
-
-function GoogleIcon() {
-  return (
-    <svg viewBox="0 0 48 48" width="24" height="24">
-      <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.7 6.1-15z"/>
-      <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/>
-      <path fill="#FBBC05" d="M12.6 27.5a12 12 0 0 1 0-7.1v-5.3H5.8a20 20 0 0 0 0 17.7z"/>
-      <path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 5.8 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12z"/>
-    </svg>
-  );
-}
-
-function AppleIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="25" height="25" fill="white">
-      <path d="M17.1 12.8c0-2.3 1.9-3.4 2-3.5a4.4 4.4 0 0 0-3.5-1.9c-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9a4.9 4.9 0 0 0-4.1 2.5c-1.8 3-.5 7.4 1.2 9.8.8 1.2 1.8 2.5 3.1 2.5 1.2 0 1.7-.8 3.2-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.3-1.2 3.1-2.4a11 11 0 0 0 1.4-2.8 4.2 4.2 0 0 1-2.6-4.2zM14.7 5.9a4.3 4.3 0 0 0 1-3.1 4.4 4.4 0 0 0-2.9 1.5 4.1 4.1 0 0 0-1 3 3.7 3.7 0 0 0 2.9-1.4z"/>
-    </svg>
-  );
-}
-
-function ContactPreview({ onBack, demo }) {
-  const [phone, setPhone] = useState(false);
-  const [isSignup, setIsSignup] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [identifier, setIdentifier] = useState("");
-  const [password, setPassword] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [countryCode, setCountryCode] = useState("+1");
-  const [status, setStatus] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-
-  const submitAuth = async () => {
-    const email = (!phone || isSignup) ? identifier.trim() : "";
-    const phoneValue = phoneNumber ? `${countryCode}${phoneNumber.replace(/\D/g, "")}` : "";
-    if ((!email && !phoneValue) || !password) return setStatus("Email/phone and password are required");
-    setSubmitting(true);
-    setStatus("");
-    try {
-      const apiBaseUrl = import.meta.env.DEV
-        ? "http://localhost:3004"
-        : "https://tiktok-backend-xbna.onrender.com";
-      const response = await fetch(`${apiBaseUrl}/api/auth/${isSignup ? "register" : "login"}`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, phone: phoneValue, password }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Request failed");
-      setStatus(result.message);
-      if (isSignup) setIsSignup(false);
-    } catch (error) {
-      setStatus(error.message === "Failed to fetch" ? "Backend start karein: npm run server" : error.message);
-    } finally { setSubmitting(false); }
-  };
-
-  return (
-    <div className="modal-container">
-      <section className="login-modal contact-preview" role="dialog" aria-modal="true" aria-labelledby="contact-heading">
-        <button className="preview-back" aria-label="Back" onClick={onBack}><ChevronLeft size={30}/></button>
-        <button className="close-button" disabled aria-label="Close"><X size={20}/></button>
-        <div className="modal-scroll-content">
-          <h1 id="contact-heading">{isSignup ? "Create account" : "Log in"}</h1>
-          {!isSignup && <div className="preview-switch" role="group" aria-label="Login method">
-            <button aria-pressed={phone} onClick={() => { setPhone(true); setStatus(""); }}>Phone</button>
-            <button aria-pressed={!phone} onClick={() => { setPhone(false); setStatus(""); }}>Username or email</button>
-          </div>}
-          <div className="preview-fields">
-            {isSignup ? <>
-              <div className="preview-row">
-                <input aria-label="Email" type="email" autoComplete="email" placeholder="Email address"
-                  value={identifier} onChange={event => setIdentifier(event.target.value)} />
-              </div>
-              <div className="preview-row">
-                <label className="preview-prefix">CA
-                  <select aria-label="Country calling code" value={countryCode} onChange={event => setCountryCode(event.target.value)}>
-                    <option value="+1">+1</option><option value="+92">+92</option><option value="+44">+44</option><option value="+91">+91</option>
-                  </select><ChevronDown size={16}/>
-                </label>
-                <input aria-label="Phone number" autoComplete="tel-national" inputMode="tel" placeholder="Phone number"
-                  value={phoneNumber} onChange={event => setPhoneNumber(event.target.value.replace(/[^0-9\s()-]/g, ""))} />
-              </div>
-            </> : phone ? (
-              <div className="preview-row">
-                  <label className="preview-prefix">CA
-                    <select aria-label="Country calling code" value={countryCode}
-                      onChange={event => setCountryCode(event.target.value)}>
-                      <option value="+1">+1</option>
-                      <option value="+92">+92</option>
-                      <option value="+44">+44</option>
-                      <option value="+91">+91</option>
-                      <option value="+971">+971</option>
-                    </select>
-                    <ChevronDown size={16}/>
-                  </label>
-                  <input aria-label="Phone number" autoComplete="tel-national" inputMode="tel"
-                    placeholder="Phone number" value={phoneNumber}
-                    onChange={event => setPhoneNumber(event.target.value.replace(/[^0-9\s()-]/g, ""))} />
-              </div>
-              ) : <div className="preview-row">
-                <input aria-label="Username or email" type="text" autoComplete="username" placeholder="Username or email"
-                  value={identifier} onChange={event => setIdentifier(event.target.value)} />
-              </div>}
-              <div className="preview-row">
-                <input aria-label="Password" autoComplete={isSignup ? "new-password" : "current-password"}
-                  type={showPassword ? "text" : "password"} placeholder="Password (8+ characters)"
-                  value={password} onChange={event => setPassword(event.target.value)} />
-                <button className="password-toggle" aria-label={showPassword ? "Hide password" : "Show password"}
-                  onClick={() => setShowPassword(!showPassword)}><EyeClosed size={18}/></button>
-              </div>
-            {status && <div className="preview-help" role="status">{status}</div>}
-          </div>
-          <button className="preview-continue" disabled={submitting} onClick={submitAuth}>{submitting ? "Please wait..." : (isSignup ? "Create account" : "Continue")}</button>
-          {!isSignup && <div className="preview-help">Forgot password?</div>}
-          <div className="signup">{isSignup ? "Already have an account?" : "Don't have an account?"}<span onClick={() => { setIsSignup(!isSignup); setStatus(""); }}>{isSignup ? " Log in" : " Sign up"}</span></div>
-        </div>
-      </section>
-    </div>
-  );
-}
-
 export default function Page() {
-  const [modal, setModal] = useState("login");
-  const openEmailDemo = () => setModal("emailDemo");
-  const [loginAtBottom, setLoginAtBottom] = useState(false);
-
-  const updateLoginScrollState = (element) => {
-    if (!element) return;
-    setLoginAtBottom(
-      element.scrollHeight <= element.clientHeight + 1 ||
-      element.scrollTop + element.clientHeight >= element.scrollHeight - 2
-    );
-  };
+  const [active, setActive] = useState(false);
+  const [phone, setPhone] = useState(false);
+  const account = phone ? "+1 416 555 0132" : "demo@example.com";
 
   return (
     <main className="page">
@@ -214,7 +79,7 @@ export default function Page() {
               </div>
             ))}
           </nav>
-          <button className="sidebar-login">Log in</button>
+          <span>Demo preview</span>
         </div>
 
         <div className="sidebar-bottom">
@@ -254,69 +119,31 @@ export default function Page() {
         </div>
       </section>
 
-      <div className="dark-overlay"/>
-
-      {modal === "login" && (
-        <div className="modal-container">
-          <div className={`login-modal${loginAtBottom ? " at-bottom" : ""}`}>
-            <button className="close-button" disabled aria-label="Close"><X size={20}/></button>
-
-            <div
-              className="modal-scroll-content"
-              ref={updateLoginScrollState}
-              onScroll={(event) => updateLoginScrollState(event.currentTarget)}
-            >
-              <h1>Log in to TikTok</h1>
-
-              <div className="login-options">
-
-                <button onClick={openEmailDemo}>
-                  <QrCode/>
-                  <span>Use QR code</span>
-                </button>
-
-                <button onClick={() => setModal("contact")}>
-                  <PersonIcon fill="white"/>
-                  <span>Use phone or email</span>
-                </button>
-
-                <button onClick={openEmailDemo}>
-                  <FacebookIcon/>
-                  <span>Continue with Facebook</span>
-                </button>
-
-                <button onClick={openEmailDemo}>
-                  <GoogleIcon/>
-                  <span>Continue with Google</span>
-                </button>
-
-                <button onClick={openEmailDemo}>
-                  <AppleIcon/>
-                  <span>Continue with Apple</span>
-                </button>
-
-              </div>
-
-              <p className="terms">
-                By continuing, you agree to TikTok's
-                <b> Terms of Service</b> and<br/>
-                confirm that you have read TikTok's
-                <b> Privacy Policy.</b>
-              </p>
-
-              <div className="signup">
-                Don't have an account?
-                <span> Sign up</span>
-              </div>
-            </div>
-          </div>
+      {active ? (
+        <div className="demo-session">
+          <span role="status">Demo active · {account}</span>
+          <button onClick={() => setActive(false)}>Exit demo</button>
         </div>
+      ) : (
+        <>
+          <div className="dark-overlay"/>
+          <div className="modal-container">
+            <section className="login-modal demo-dialog" role="dialog" aria-modal="true" aria-labelledby="demo-title">
+              <div className="modal-scroll-content">
+                <h1 id="demo-title">Login demo</h1>
+                <p>Independent preview. No TikTok account needed.</p>
+                <div className="demo-picker" role="group" aria-label="Demo account type">
+                  <button aria-pressed={phone} onClick={() => setPhone(true)}>Phone</button>
+                  <button aria-pressed={!phone} onClick={() => setPhone(false)}>Username or email</button>
+                </div>
+                <strong aria-live="polite">{account}</strong>
+                <button className="demo-enter" onClick={() => setActive(true)}>Continue with demo account</button>
+                <p>This test account only works in this tab. No login details are sent or saved.</p>
+              </div>
+            </section>
+          </div>
+        </>
       )}
-
-      {modal !== "login" && (
-        <ContactPreview demo={modal === "emailDemo"} onBack={() => setModal("login")} />
-      )}
-
     </main>
   );
 }

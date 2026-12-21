@@ -274,6 +274,45 @@ body::-webkit-scrollbar,
   border-radius: 20px;
 }
 
+.demo-dialog .modal-scroll-content {
+  padding: 52px 24px;
+  gap: 22px;
+  align-items: center;
+}
+.demo-dialog #demo-title { margin: 0; }
+.demo-dialog p { max-width: 32ch; line-height: 1.5; opacity: .8; }
+.demo-picker, .demo-session {
+  display: flex;
+  align-items: center;
+  background: #303036;
+  color: white;
+  padding: 5px;
+  border-radius: 26px;
+}
+.demo-dialog button, .demo-session button {
+  border: 0;
+  border-radius: 24px;
+  padding: 13px 14px;
+  color: white;
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+.demo-picker [aria-pressed="true"] { background: #62626a; }
+.demo-dialog .demo-enter, .demo-session button { background: #c91a46; }
+.demo-session {
+  position: fixed;
+  z-index: 12;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding-left: 16px;
+  gap: 12px;
+  width: max-content;
+  max-width: 96vw;
+  font-size: 13px;
+}
+
 .modal-scroll-content {
   width: 100%;
   height: 100%;
