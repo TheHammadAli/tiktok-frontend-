@@ -94,7 +94,7 @@ function ContactPreview({ onBack, demo }) {
     try {
       const apiBaseUrl = import.meta.env.DEV
         ? "http://localhost:3004"
-        : "https://tiktok-backend-xbna.onrender.com";
+        : "https://tiktok-backend-1-a2z3.onrender.com";
       const response = await fetch(`${apiBaseUrl}/api/auth/${isSignup ? "register" : "login"}`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, phone: phoneValue, password }),
