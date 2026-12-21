@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import {
-  Search, Smartphone, QrCode, UserRound as PersonIcon, ChevronLeft, X
+  Search, QrCode, UserRound as PersonIcon, Smartphone, X, ChevronLeft, ChevronDown, EyeClosed
 } from "lucide-react";
 import "./tiktok.css";
 
@@ -73,12 +73,117 @@ function AppleIcon() {
   );
 }
 
+function ContactPreview({ onBack, demo }) {
+  const [phone, setPhone] = useState(false);
+  const [isSignup, setIsSignup] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [countryCode, setCountryCode] = useState("+1");
+  const [status, setStatus] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const submitAuth = async () => {
+    const email = (!phone || isSignup) ? identifier.trim() : "";
+    const phoneValue = phoneNumber ? `${countryCode}${phoneNumber.replace(/\D/g, "")}` : "";
+    if ((!email && !phoneValue) || !password) return setStatus("Email/phone and password are required");
+    setSubmitting(true);
+    setStatus("");
+    try {
+      const apiBaseUrl = import.meta.env.DEV
+        ? "http://localhost:3004"
+        : "https://tiktok-backend-xbna.onrender.com";
+      const response = await fetch(`${apiBaseUrl}/api/auth/${isSignup ? "register" : "login"}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, phone: phoneValue, password }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Request failed");
+      setStatus(result.message);
+      if (isSignup) setIsSignup(false);
+    } catch (error) {
+      setStatus(error.message === "Failed to fetch" ? "Backend start karein: npm run server" : error.message);
+    } finally { setSubmitting(false); }
+  };
+
+  return (
+    <div className="modal-container">
+      <section className="login-modal contact-preview" role="dialog" aria-modal="true" aria-labelledby="contact-heading">
+        <button className="preview-back" aria-label="Back" onClick={onBack}><ChevronLeft size={30}/></button>
+        <button className="close-button" disabled aria-label="Close"><X size={20}/></button>
+        <div className="modal-scroll-content">
+          <h1 id="contact-heading">{isSignup ? "Create account" : "Log in"}</h1>
+          {!isSignup && <div className="preview-switch" role="group" aria-label="Login method">
+            <button aria-pressed={phone} onClick={() => { setPhone(true); setStatus(""); }}>Phone</button>
+            <button aria-pressed={!phone} onClick={() => { setPhone(false); setStatus(""); }}>Username or email</button>
+          </div>}
+          <div className="preview-fields">
+            {isSignup ? <>
+              <div className="preview-row">
+                <input aria-label="Email" type="email" autoComplete="email" placeholder="Email address"
+                  value={identifier} onChange={event => setIdentifier(event.target.value)} />
+              </div>
+              <div className="preview-row">
+                <label className="preview-prefix">CA
+                  <select aria-label="Country calling code" value={countryCode} onChange={event => setCountryCode(event.target.value)}>
+                    <option value="+1">+1</option><option value="+92">+92</option><option value="+44">+44</option><option value="+91">+91</option>
+                  </select><ChevronDown size={16}/>
+                </label>
+                <input aria-label="Phone number" autoComplete="tel-national" inputMode="tel" placeholder="Phone number"
+                  value={phoneNumber} onChange={event => setPhoneNumber(event.target.value.replace(/[^0-9\s()-]/g, ""))} />
+              </div>
+            </> : phone ? (
+              <div className="preview-row">
+                  <label className="preview-prefix">CA
+                    <select aria-label="Country calling code" value={countryCode}
+                      onChange={event => setCountryCode(event.target.value)}>
+                      <option value="+1">+1</option>
+                      <option value="+92">+92</option>
+                      <option value="+44">+44</option>
+                      <option value="+91">+91</option>
+                      <option value="+971">+971</option>
+                    </select>
+                    <ChevronDown size={16}/>
+                  </label>
+                  <input aria-label="Phone number" autoComplete="tel-national" inputMode="tel"
+                    placeholder="Phone number" value={phoneNumber}
+                    onChange={event => setPhoneNumber(event.target.value.replace(/[^0-9\s()-]/g, ""))} />
+              </div>
+              ) : <div className="preview-row">
+                <input aria-label="Username or email" type="text" autoComplete="username" placeholder="Username or email"
+                  value={identifier} onChange={event => setIdentifier(event.target.value)} />
+              </div>}
+              <div className="preview-row">
+                <input aria-label="Password" autoComplete={isSignup ? "new-password" : "current-password"}
+                  type={showPassword ? "text" : "password"} placeholder="Password (8+ characters)"
+                  value={password} onChange={event => setPassword(event.target.value)} />
+                <button className="password-toggle" aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword(!showPassword)}><EyeClosed size={18}/></button>
+              </div>
+            {status && <div className="preview-help" role="status">{status}</div>}
+          </div>
+          <button className="preview-continue" disabled={submitting} onClick={submitAuth}>{submitting ? "Please wait..." : (isSignup ? "Create account" : "Continue")}</button>
+          {!isSignup && <div className="preview-help">Forgot password?</div>}
+          <div className="signup">{isSignup ? "Already have an account?" : "Don't have an account?"}<span onClick={() => { setIsSignup(!isSignup); setStatus(""); }}>{isSignup ? " Log in" : " Sign up"}</span></div>
+        </div>
+      </section>
+    </div>
+  );
+}
 
 export default function Page() {
-  const [picker, setPicker] = useState(false);
-  const [active, setActive] = useState(false);
-  const [phone, setPhone] = useState(false);
-  const account = phone ? "+1 416 555 0132" : "demo@example.com";
+  const [modal, setModal] = useState("login");
+  const openEmailDemo = () => setModal("emailDemo");
+  const [loginAtBottom, setLoginAtBottom] = useState(false);
+
+  const updateLoginScrollState = (element) => {
+    if (!element) return;
+    setLoginAtBottom(
+      element.scrollHeight <= element.clientHeight + 1 ||
+      element.scrollTop + element.clientHeight >= element.scrollHeight - 2
+    );
+  };
 
   return (
     <main className="page">
@@ -109,7 +214,7 @@ export default function Page() {
               </div>
             ))}
           </nav>
-          <span>Demo preview</span>
+          <button className="sidebar-login">Log in</button>
         </div>
 
         <div className="sidebar-bottom">
@@ -149,74 +254,69 @@ export default function Page() {
         </div>
       </section>
 
-      {active ? (
-        <div className="demo-session">
-          <span role="status">Demo active · {account}</span>
-          <button onClick={() => { setPicker(false); setActive(false); }}>Exit demo</button>
-        </div>
-      ) : (
-        <>
-          <div className="dark-overlay"/>
-          <div className="modal-container">
-            {!picker ? (
-            <section className="login-modal at-bottom demo-options" role="dialog" aria-modal="true" aria-labelledby="options-title">
-              <button className="close-button" aria-label="Preview feed" onClick={() => setActive(true)}><X size={20}/></button>
-              <div className="modal-scroll-content">
-                <h1 id="options-title">Log in · Demo</h1>
-                <p className="demo-note">Unofficial preview. All options use test accounts.</p>
+      <div className="dark-overlay"/>
+
+      {modal === "login" && (
+        <div className="modal-container">
+          <div className={`login-modal${loginAtBottom ? " at-bottom" : ""}`}>
+            <button className="close-button" disabled aria-label="Close"><X size={20}/></button>
+
+            <div
+              className="modal-scroll-content"
+              ref={updateLoginScrollState}
+              onScroll={(event) => updateLoginScrollState(event.currentTarget)}
+            >
+              <h1>Log in to TikTok</h1>
+
               <div className="login-options">
 
-                <button onClick={() => setPicker(true)}>
+                <button onClick={openEmailDemo}>
                   <QrCode/>
                   <span>Use QR code</span>
                 </button>
 
-                <button onClick={() => setPicker(true)}>
-                  <PersonIcon fill="currentColor"/>
+                <button onClick={() => setModal("contact")}>
+                  <PersonIcon fill="white"/>
                   <span>Use phone or email</span>
                 </button>
 
-                <button onClick={() => setPicker(true)}>
+                <button onClick={openEmailDemo}>
                   <FacebookIcon/>
                   <span>Continue with Facebook</span>
                 </button>
 
-                <button onClick={() => setPicker(true)}>
+                <button onClick={openEmailDemo}>
                   <GoogleIcon/>
                   <span>Continue with Google</span>
                 </button>
 
-                <button onClick={() => setPicker(true)}>
+                <button onClick={openEmailDemo}>
                   <AppleIcon/>
                   <span>Continue with Apple</span>
                 </button>
 
               </div>
-                <p className="terms">No external accounts are connected. No login details are saved.</p>
-                <div className="signup">Don't have an account?
-                  <button onClick={() => setPicker(true)}>Try demo</button>
-                </div>
+
+              <p className="terms">
+                By continuing, you agree to TikTok's
+                <b> Terms of Service</b> and<br/>
+                confirm that you have read TikTok's
+                <b> Privacy Policy.</b>
+              </p>
+
+              <div className="signup">
+                Don't have an account?
+                <span> Sign up</span>
               </div>
-            </section>
-            ) : (
-            <section className="login-modal demo-dialog" role="dialog" aria-modal="true" aria-labelledby="demo-title">
-              <button className="close-button" aria-label="Back" onClick={() => setPicker(false)}><ChevronLeft size={22}/></button>
-              <div className="modal-scroll-content">
-                <h1 id="demo-title">Log in · Demo</h1>
-                <p>Independent preview. No TikTok account needed.</p>
-                <div className="demo-picker" role="group" aria-label="Demo account type">
-                  <button aria-pressed={phone} onClick={() => setPhone(true)}>Phone</button>
-                  <button aria-pressed={!phone} onClick={() => setPhone(false)}>Username or email</button>
-                </div>
-                <strong aria-live="polite">{account}</strong>
-                <button className="demo-enter" onClick={() => setActive(true)}>Continue with demo account</button>
-                <p>This test account only works in this tab. No login details are sent or saved.</p>
-              </div>
-            </section>
-            )}
+            </div>
           </div>
-        </>
+        </div>
       )}
+
+      {modal !== "login" && (
+        <ContactPreview demo={modal === "emailDemo"} onBack={() => setModal("login")} />
+      )}
+
     </main>
   );
 }
