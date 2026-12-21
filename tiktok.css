@@ -280,6 +280,20 @@ body::-webkit-scrollbar,
   align-items: center;
 }
 .demo-dialog #demo-title { margin: 0; }
+.demo-options #options-title { margin-bottom: 8px; }
+.demo-note { font-size: 13px; margin: 0 16px 20px; }
+.demo-options .signup button {
+  background: transparent;
+  border: 0;
+  color: #fe365b;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.demo-options .login-options, .demo-options .signup { flex-shrink: 0; }
+.demo-options .terms { margin-top: auto; padding-top: 18px; }
+.demo-dialog button.close-button { color: inherit; padding: 0; }
+.demo-options .login-options button:last-child svg { fill: currentColor; }
 .demo-dialog p { max-width: 32ch; line-height: 1.5; opacity: .8; }
 .demo-picker, .demo-session {
   display: flex;
